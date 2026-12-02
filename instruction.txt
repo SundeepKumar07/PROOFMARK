@@ -1,0 +1,94 @@
+================================================================================
+ProofMark - Setup & Run Instructions
+================================================================================
+
+PREREQUISITES
+-------------
+- Docker & Docker Compose
+- Python 3.12+ (with venv)
+- Node.js 20+ & npm
+
+
+================================================================================
+PART 1: FIRST-TIME SETUP (FOR A NEW MACHINE)
+================================================================================
+
+1. Create the root .env file
+   In the project root (proofmark/.env), create .env with:
+
+     POSTGRES_USER=proofmark
+     POSTGRES_PASSWORD=proofmark123
+     POSTGRES_DB=proofmark
+     DATABASE_URL=postgresql+psycopg2://proofmark:proofmark123@localhost:5432/proofmark
+
+2. Start PostgreSQL in Docker
+   From the project root:
+    newgrp docker
+    docker compose up -d
+
+   Verify the container is running:
+
+     docker compose ps
+
+3. Set up the Backend (Python venv + dependencies)
+   From the project root:
+
+     cd backend
+     python3 -m venv .venv
+     source .venv/bin/activate
+     pip install -r requirements.txt
+
+4. Run Database Migrations
+   With the backend venv activated (inside backend/):
+
+     alembic upgrade head
+
+5. Set up the Frontend
+   Open a new terminal in the project root:
+
+     cd frontend
+     cp .env.example .env
+     npm install
+
+
+================================================================================
+PART 2: HOW TO START AGAIN AFTER CLOSING
+================================================================================
+
+Whenever you close your terminals/IDE and want to start ProofMark again:
+
+1. Start PostgreSQL (Docker)
+   From the project root:
+     newgrp docker
+     docker compose up -d
+
+2. Start the Backend (Terminal 1)
+   From the project root:
+
+     cd backend
+     source .venv/bin/activate
+     uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+
+   Backend API & Swagger Docs:
+     http://127.0.0.1:8000/docs
+
+3. Start the Frontend (Terminal 2)
+   From the project root:
+     npm i
+     cd frontend
+     npm run dev
+
+   Frontend App:
+     http://127.0.0.1:5173/
+
+
+================================================================================
+PART 3: RUNNING TESTS (OPTIONAL)
+================================================================================
+
+With Docker PostgreSQL running, from the project root:
+
+  cd backend
+  source .venv/bin/activate
+  python -m pytest -v
+
